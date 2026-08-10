@@ -1,0 +1,54 @@
+# kube-prometheus-stack values
+
+# Grafana with NodePort and default dashboards
+grafana:
+  enabled: true
+  adminPassword: admin
+  service:
+    type: NodePort
+    nodePort: 30300
+  defaultDashboardsEnabled: true
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      url: http://loki-gateway.monitoring.svc.cluster.local
+      access: proxy
+      isDefault: false
+    - name: Tempo
+      type: tempo
+      url: http://tempo.monitoring.svc:3200
+      access: proxy
+      isDefault: false
+
+defaultRules:
+  create: true
+
+# Core Prometheus configuration
+prometheus:
+  enabled: true
+  service:
+    type: NodePort
+    nodePort: 30090
+  prometheusSpec:
+    # Retain 7 days of data locally
+    retention: 7d
+    # 30 Gi of storage per Prometheus replica
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 30Gi
+
+# Alertmanager
+alertmanager:
+  enabled: true
+
+# Node exporter — hardware metrics from each node
+prometheus-node-exporter:
+  enabled: true
+
+# kube-state-metrics — cluster-level metrics
+kube-state-metrics:
+  enabled: true
